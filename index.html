@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>魯迅｜黑暗的閘門</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #09090a;
+      --bg-ink: #111113;
+      --bg-surface: #151417;
+      --paper: #ebe3d5;
+      --paper-muted: #aba294;
+      --paper-dim: #6f695f;
+      --crimson: #9e1b1b;
+      --crimson-bright: #c42727;
+      --line-soft: rgba(235, 227, 213, 0.16);
+      --line-mid: rgba(235, 227, 213, 0.34);
+      --serif-sc: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+      --serif-tc: "Noto Serif TC", "Noto Serif SC", "Songti TC", "PMingLiU", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-void);
+      color: var(--paper);
+      font-family: var(--serif-sc);
+    }
+
+    body {
+      background: var(--bg-void);
+      color: var(--paper);
+      line-height: 1.9;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    body.intro-locked { overflow: hidden; }
+
+    /* Distressed paper grain + faint woodblock scratch overlay */
+    .grain-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      opacity: 0.065;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Woodcut rough edge filter helper */
+    .woodcut-edge {
+      filter: url(#woodcut-rough);
+    }
+    .woodcut-heavy-edge {
+      filter: url(#woodcut-heavy);
+    }
+
+    /* =========================================
+       1. OPENING ANIMATION (RED CURTAIN -> DARK GATE)
+       ========================================= */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: #070708;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    #intro-screen.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-red-curtain {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #871414 0%, #a51e1e 50%, #550b0b 100%);
+      transform: translateY(105%);
+      z-index: 2;
+    }
+
+    .intro-black-gate {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-void);
+      transform: translateY(105%);
+      z-index: 3;
+      box-shadow: 0 -28px 70px rgba(0, 0, 0, 0.95);
+    }
+
+    #intro-screen.is-transitioning .intro-red-curtain {
+      animation: gateSlideUp 1.15s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+    }
+
+    #intro-screen.is-transitioning .intro-black-gate {
+      animation: gateSlideUp 1.05s cubic-bezier(0.76, 0, 0.24, 1) 0.32s forwards;
+    }
+
+    @keyframes gateSlideUp {
+      0% { transform: translateY(105%); }
+      100% { transform: translateY(0%); }
+    }
+
+    .woodcut-title-wrap {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 2.4rem 3.2rem;
+      animation: woodcutReveal 1.1s ease-out forwards;
+    }
+
+    .woodcut-title-wrap svg.frame-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .woodcut-chars {
+      font-family: var(--serif-tc);
+      font-size: clamp(4.4rem, 11vw, 7.6rem);
+      font-weight: 900;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      color: var(--paper);
+      line-height: 1.08;
+      text-shadow: 4px 4px 0 #000;
+      filter: url(#woodcut-text-rough);
+    }
+
+    .woodcut-sub {
+      margin-top: 1.1rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.44em;
+      padding-left: 0.44em;
+      color: var(--paper-muted);
+    }
+
+    .intro-skip {
+      position: absolute;
+      bottom: 2.4rem;
+      z-index: 4;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(235, 227, 213, 0.32);
+      color: var(--paper-muted);
+      font-family: var(--serif-sc);
+      font-size: 0.84rem;
+      letter-spacing: 0.26em;
+      padding: 0.4rem 0.6rem;
+      cursor: pointer;
+      transition: color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .intro-skip:hover {
+      color: var(--paper);
+      border-color: var(--crimson-bright);
+    }
+
+    @keyframes woodcutReveal {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* =========================================
+       2. TOP NAVIGATION
+       ========================================= */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem clamp(1.4rem, 5vw, 4rem);
+      background: linear-gradient(180deg, rgba(9, 9, 10, 0.94) 0%, rgba(9, 9, 10, 0.6) 72%, transparent 100%);
+      backdrop-filter: blur(4px);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      color: var(--paper);
+      text-decoration: none;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: var(--serif-tc);
+    }
+
+    .seal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border: 2px solid var(--crimson-bright);
+      color: var(--crimson-bright);
+      font-weight: 900;
+      font-size: 0.92rem;
+      line-height: 1;
+      transform: rotate(-3deg);
+    }
+
+    .nav-brand-text {
+      font-size: 1.05rem;
+      letter-spacing: 0.26em;
+      font-weight: 700;
+    }
+
+    .nav-back-pill {
+      display: none;
+      align-items: center;
+      gap: 0.45rem;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--crimson-bright);
+      color: var(--paper);
+      font-family: var(--serif-sc);
+      font-size: 0.88rem;
+      letter-spacing: 0.16em;
+      padding: 0.2rem 0.2rem;
+      cursor: pointer;
+    }
+
+    .nav-back-pill.is-visible { display: inline-flex; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(1.1rem, 3vw, 2.6rem);
+      list-style: none;
+    }
+
+    .nav-links button {
+      background: none;
+      border: none;
+      color: var(--paper-muted);
+      font-family: var(--serif-sc);
+      font-size: 0.94rem;
+      letter-spacing: 0.2em;
+      cursor: pointer;
+      position: relative;
+      padding-bottom: 0.28rem;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links button::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1.5px;
+      background: var(--crimson-bright);
+      transition: width 0.25s ease;
+    }
+
+    .nav-links button:hover,
+    .nav-links button.is-active {
+      color: var(--paper);
+    }
+
+    .nav-links button:hover::after,
+    .nav-links button.is-active::after {
+      width: 100%;
+    }
+
+    /* =========================================
+       3. VIEW SWITCHING (FULL-PAGE VIEWS)
+       ========================================= */
+    .page-view {
+      display: none;
+      min-height: 100vh;
+      animation: viewFade 0.35s ease;
+    }
+
+    .page-view.is-active {
+      display: block;
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       4. HERO SECTION (MINIMALIST + WOODCUT BG)
+       ========================================= */
+    .hero {
+      position: relative;
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7.5rem clamp(1.5rem, 6vw, 5rem) 4rem;
+      overflow: hidden;
+    }
+
+    .hero-portrait-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: clamp(0rem, 7vw, 6.5rem);
+      pointer-events: none;
+    }
+
+    .hero-portrait-frame {
+      position: relative;
+      width: min(560px, 82vw);
+      height: min(760px, 88vh);
+      opacity: 0.44;
+      mask-image: radial-gradient(ellipse 68% 72% at 54% 46%, #000 38%, transparent 96%);
+      -webkit-mask-image: radial-gradient(ellipse 68% 72% at 54% 46%, #000 38%, transparent 96%);
+    }
+
+    .hero-portrait-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      filter: grayscale(100%) contrast(1.75) brightness(0.92);
+      mix-blend-mode: luminosity;
+      display: block;
+    }
+
+    .hero-portrait-fallback {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    .hero-portrait-frame.use-fallback img { display: none; }
+    .hero-portrait-frame.use-fallback .hero-portrait-fallback { display: block; }
+
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 20% 52%, rgba(158, 27, 27, 0.13) 0%, transparent 50%),
+        linear-gradient(90deg, #09090a 14%, rgba(9, 9, 10, 0.72) 56%, rgba(9, 9, 10, 0.36) 100%),
+        linear-gradient(180deg, rgba(9, 9, 10, 0.55) 0%, transparent 22%, rgba(9, 9, 10, 0.96) 100%);
+      pointer-events: none;
+    }
+
+    /* Woodcut diagonal knife scratches behind hero */
+    .hero-scratches {
+      position: absolute;
+      left: clamp(1rem, 4vw, 3.5rem);
+      bottom: 12%;
+      width: min(420px, 60vw);
+      height: 140px;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: clamp(1.5rem, 4vw, 3.6rem);
+      align-items: start;
+    }
+
+    .vertical-tag {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-size: 0.9rem;
+      letter-spacing: 0.44em;
+      color: var(--crimson-bright);
+      padding-right: 0.95rem;
+      padding-top: 0.3rem;
+      position: relative;
+      user-select: none;
+    }
+
+    .vertical-tag::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: -24px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--crimson-bright), rgba(158, 27, 27, 0.15));
+      filter: url(#woodcut-rough);
+    }
+
+    .hero-main { max-width: 620px; }
+
+    .hero-kicker {
+      font-size: 0.84rem;
+      letter-spacing: 0.3em;
+      color: var(--paper-muted);
+      margin-bottom: 1.15rem;
+    }
+
+    .hero-title {
+      font-family: var(--serif-tc);
+      font-size: clamp(4rem, 9vw, 6.8rem);
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      line-height: 1.04;
+      color: var(--paper);
+      margin-bottom: 1.8rem;
+      filter: url(#woodcut-text-rough);
+    }
+
+    .hero-title .red-dot { color: var(--crimson-bright); letter-spacing: 0; }
+
+    .hero-epigraph {
+      font-size: clamp(1.06rem, 2vw, 1.28rem);
+      color: var(--paper);
+      padding-left: 1.4rem;
+      margin-bottom: 2.4rem;
+      line-height: 2;
+      position: relative;
+    }
+
+    .hero-epigraph::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.2rem;
+      bottom: 0.2rem;
+      width: 3px;
+      background: var(--crimson-bright);
+      filter: url(#woodcut-rough);
+    }
+
+    .hero-epigraph cite {
+      display: block;
+      margin-top: 0.55rem;
+      font-style: normal;
+      font-size: 0.84rem;
+      letter-spacing: 0.14em;
+      color: var(--paper-dim);
+    }
+
+    .hero-scroll-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.9rem;
+      color: var(--paper-muted);
+      font-size: 0.86rem;
+      letter-spacing: 0.24em;
+      text-decoration: none;
+      transition: color 0.25s ease;
+    }
+
+    .hero-scroll-cue:hover { color: var(--paper); }
+
+    .portrait-credit {
+      position: absolute;
+      right: clamp(1.2rem, 4vw, 3rem);
+      bottom: 1.2rem;
+      z-index: 2;
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      color: var(--paper-dim);
+    }
+
+    /* =========================================
+       5. ENLARGED ROUGH MOUNTAIN CRACK DIVIDERS
+       ========================================= */
+    .mountain-divider {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0.6rem clamp(0.8rem, 3vw, 2rem);
+      position: relative;
+      z-index: 2;
+    }
+
+    .mountain-divider svg {
+      width: 100%;
+      height: 82px;
+      display: block;
+      overflow: visible;
+    }
+
+    /* =========================================
+       6. SECTIONS & HAND-CARVED LINK BUTTONS
+       ========================================= */
+    .section {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(3.6rem, 7vw, 5.4rem) clamp(1.5rem, 5vw, 3rem);
+      position: relative;
+      z-index: 2;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.2rem;
+      margin-bottom: 3rem;
+      position: relative;
+    }
+
+    .section-num {
+      font-size: 0.78rem;
+      letter-spacing: 0.34em;
+      color: var(--crimson-bright);
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .section-title {
+      font-family: var(--serif-tc);
+      font-size: clamp(1.9rem, 3.8vw, 2.65rem);
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: var(--paper);
+      filter: url(#woodcut-text-rough);
+    }
+
+    .more-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: transparent;
+      border: none;
+      color: var(--paper);
+      font-family: var(--serif-sc);
+      font-size: 0.92rem;
+      letter-spacing: 0.22em;
+      padding: 0.5rem 0.2rem;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.25s ease, transform 0.25s ease;
+    }
+
+    .more-link-btn::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--crimson-bright);
+      filter: url(#woodcut-rough);
+      transition: transform 0.25s ease;
+    }
+
+    .more-link-btn:hover {
+      color: var(--crimson-bright);
+      transform: translateX(4px);
+    }
+
+    /* =========================================
+       7. ABOUT SECTION + ZIGZAG POLYLINE TIMELINE
+       ========================================= */
+    .about-intro-block {
+      max-width: 780px;
+      font-size: 1.08rem;
+      line-height: 2.1;
+      color: var(--paper);
+      margin-bottom: 3.4rem;
+      padding-left: 1.5rem;
+      position: relative;
+    }
+
+    .about-intro-block::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.35rem;
+      bottom: 0.35rem;
+      width: 2.5px;
+      background: linear-gradient(180deg, var(--crimson-bright), rgba(235, 227, 213, 0.2));
+      filter: url(#woodcut-rough);
+    }
+
+    /* Zigzag Polyline Timeline (Desktop: undulating horizontal-diagonal ridge; Mobile: angled left-right) */
+    .zigzag-timeline {
+      position: relative;
+      padding: 1rem 0;
+    }
+
+    .zigzag-svg-track {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .zigzag-nodes {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.2rem;
+      align-items: start;
+    }
+
+    .zz-node {
+      position: relative;
+      padding-top: 1.2rem;
+    }
+
+    .zz-node:nth-child(even) {
+      margin-top: 5.2rem;
+    }
+
+    .zz-node:nth-child(3) {
+      margin-top: 1.6rem;
+    }
+
+    .zz-dot {
+      width: 13px;
+      height: 13px;
+      background: var(--crimson-bright);
+      transform: rotate(45deg);
+      margin-bottom: 0.9rem;
+      box-shadow: 0 0 0 4px var(--bg-void), 0 0 0 5px rgba(235, 227, 213, 0.35);
+    }
+
+    .zz-year {
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--crimson-bright);
+      margin-bottom: 0.25rem;
+    }
+
+    .zz-stage {
+      font-family: var(--serif-tc);
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--paper);
+      margin-bottom: 0.55rem;
+    }
+
+    .zz-desc {
+      font-size: 0.88rem;
+      color: var(--paper-muted);
+      line-height: 1.75;
+    }
+
+    /* =========================================
+       8. HOME WORKS (STAGGERED ORGANIC WOODCUT)
+       ========================================= */
+    .home-works-stagger {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.2rem;
+      align-items: start;
+    }
+
+    .woodcut-excerpt-card {
+      position: relative;
+      padding: 2.35rem 2rem 2.35rem;
+      background: linear-gradient(170deg, rgba(25, 24, 28, 0.72) 0%, rgba(12, 12, 14, 0.9) 100%);
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .woodcut-excerpt-card:nth-child(2) {
+      margin-top: 2.6rem;
+    }
+
+    .woodcut-excerpt-card:nth-child(3) {
+      margin-top: 0.9rem;
+    }
+
+    .woodcut-excerpt-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .woodcut-excerpt-card svg.card-rough-border {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .w-genre {
+      font-size: 0.76rem;
+      letter-spacing: 0.26em;
+      color: var(--crimson-bright);
+      margin-bottom: 0.65rem;
+    }
+
+    .w-title {
+      font-family: var(--serif-tc);
+      font-size: 1.48rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--paper);
+      margin-bottom: 0.3rem;
+    }
+
+    .w-meta {
+      font-size: 0.8rem;
+      color: var(--paper-dim);
+      margin-bottom: 1.4rem;
+    }
+
+    .w-quote {
+      font-size: 0.97rem;
+      color: var(--paper);
+      line-height: 2;
+      position: relative;
+      padding-left: 1rem;
+      border-left: 1.5px solid rgba(196, 39, 39, 0.65);
+    }
+
+    .w-quote p + p { margin-top: 0.7rem; }
+
+    /* =========================================
+       9. HOME CRITICS (STAGGERED MINIMALIST)
+       ========================================= */
+    .home-critics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.2rem;
+      align-items: start;
+    }
+
+    .home-critic-item {
+      position: relative;
+      padding: 1.8rem 1.4rem 1.8rem 1.8rem;
+    }
+
+    .home-critic-item:nth-child(2) { margin-top: 2rem; }
+
+    .home-critic-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.6rem;
+      bottom: 0.6rem;
+      width: 2px;
+      background: linear-gradient(180deg, var(--crimson-bright) 0%, rgba(235, 227, 213, 0.18) 100%);
+      filter: url(#woodcut-rough);
+    }
+
+    .hc-quote {
+      font-size: 0.98rem;
+      color: var(--paper);
+      line-height: 2;
+      margin-bottom: 1.5rem;
+    }
+
+    .hc-name {
+      font-family: var(--serif-tc);
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--paper);
+    }
+
+    .hc-book {
+      font-size: 0.8rem;
+      color: var(--crimson-bright);
+      letter-spacing: 0.08em;
+      margin-top: 0.25rem;
+    }
+
+    /* =========================================
+       10. FULL-PAGE SUBVIEWS
+       ========================================= */
+    .subpage-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 7.5rem clamp(1.5rem, 5vw, 3rem) 5.5rem;
+    }
+
+    .subpage-header {
+      margin-bottom: 3.4rem;
+      position: relative;
+      padding-bottom: 1.6rem;
+    }
+
+    .subpage-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--crimson-bright), rgba(235, 227, 213, 0.25) 55%, transparent);
+      filter: url(#woodcut-rough);
+    }
+
+    /* Works Gallery Full View (小说 -> 杂文 -> 散文诗, distressed woodcut square tiles) */
+    .genre-block {
+      margin-bottom: 4.2rem;
+    }
+
+    .genre-heading {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .genre-heading h3 {
+      font-family: var(--serif-tc);
+      font-size: 1.45rem;
+      letter-spacing: 0.24em;
+      color: var(--paper);
+    }
+
+    .genre-heading span {
+      font-size: 0.8rem;
+      letter-spacing: 0.24em;
+      color: var(--crimson-bright);
+    }
+
+    .genre-line {
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, rgba(235, 227, 213, 0.28), transparent);
+      filter: url(#woodcut-rough);
+    }
+
+    .works-square-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 2rem;
+    }
+
+    .woodcut-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: #121114;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.1rem;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+      color: var(--paper);
+      font-family: var(--serif-tc);
+      transition: transform 0.28s ease, background-color 0.28s ease;
+    }
+
+    .woodcut-tile:hover {
+      transform: translateY(-4px) rotate(-0.6deg);
+      background: #1a1618;
+    }
+
+    .woodcut-tile svg.tile-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .woodcut-tile:hover svg.tile-frame .frame-accent {
+      stroke: var(--crimson-bright);
+      stroke-opacity: 0.95;
+    }
+
+    .tile-collection {
+      font-family: var(--serif-sc);
+      font-size: 0.76rem;
+      letter-spacing: 0.26em;
+      color: var(--crimson-bright);
+      margin-bottom: 0.9rem;
+    }
+
+    .tile-title {
+      font-size: clamp(1.35rem, 2.2vw, 1.72rem);
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      line-height: 1.35;
+      color: var(--paper);
+      filter: url(#woodcut-text-rough);
+    }
+
+    .tile-year {
+      font-family: var(--serif-sc);
+      font-size: 0.76rem;
+      letter-spacing: 0.18em;
+      color: var(--paper-dim);
+      margin-top: 1rem;
+    }
+
+    .wiki-footer-bar {
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px dashed rgba(235, 227, 213, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .wiki-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.6rem;
+    }
+
+    .wiki-links a {
+      color: var(--paper);
+      text-decoration: none;
+      font-size: 0.92rem;
+      letter-spacing: 0.14em;
+      border-bottom: 1.5px solid var(--crimson-bright);
+      padding-bottom: 0.2rem;
+      transition: color 0.25s ease;
+    }
+
+    .wiki-links a:hover { color: var(--crimson-bright); }
+
+    /* Full-Page Work Reader */
+    .reader-container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .reader-back {
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--crimson-bright);
+      color: var(--paper-muted);
+      font-family: var(--serif-sc);
+      font-size: 0.9rem;
+      letter-spacing: 0.18em;
+      padding-bottom: 0.25rem;
+      cursor: pointer;
+      margin-bottom: 2.2rem;
+    }
+
+    .reader-back:hover { color: var(--paper); }
+
+    .reader-title {
+      font-family: var(--serif-tc);
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      margin-bottom: 0.6rem;
+      filter: url(#woodcut-text-rough);
+    }
+
+    .reader-meta {
+      font-size: 0.88rem;
+      color: var(--crimson-bright);
+      letter-spacing: 0.16em;
+      margin-bottom: 2.4rem;
+    }
+
+    .reader-body {
+      font-size: 1.06rem;
+      line-height: 2.15;
+      color: var(--paper);
+    }
+
+    .reader-body p {
+      margin-bottom: 1.35rem;
+      text-indent: 2em;
+    }
+
+    .reader-body p.no-indent { text-indent: 0; }
+
+    .reader-status {
+      color: var(--paper-muted);
+      font-size: 0.94rem;
+      letter-spacing: 0.12em;
+      padding: 2rem 0;
+    }
+
+    .reader-source-link {
+      display: inline-block;
+      margin-top: 2rem;
+      color: var(--paper-muted);
+      font-size: 0.86rem;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(235, 227, 213, 0.3);
+      padding-bottom: 0.2rem;
+    }
+
+    .reader-source-link:hover {
+      color: var(--paper);
+      border-color: var(--crimson-bright);
+    }
+
+    /* Full-Page Critics View (Encyclopedia profiles + Portraits) */
+    .scholar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4.2rem;
+    }
+
+    .scholar-profile {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: clamp(1.8rem, 4vw, 3.2rem);
+      align-items: start;
+      padding-bottom: 3.4rem;
+      position: relative;
+    }
+
+    .scholar-profile::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background: linear-gradient(90deg, rgba(196, 39, 39, 0.55), rgba(235, 227, 213, 0.15) 60%, transparent);
+      filter: url(#woodcut-rough);
+    }
+
+    .scholar-profile:last-child::after { display: none; }
+
+    .scholar-avatar-wrap {
+      position: relative;
+      width: 200px;
+      height: 245px;
+      background: #141316;
+      padding: 10px;
+    }
+
+    .scholar-avatar-wrap svg.avatar-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .scholar-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      filter: grayscale(100%) contrast(1.35) brightness(0.92);
+      display: block;
+    }
+
+    .scholar-avatar-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #121114;
+    }
+
+    .scholar-avatar-wrap.use-fallback img { display: none; }
+    .scholar-avatar-wrap.use-fallback .scholar-avatar-fallback { display: flex; }
+
+    .scholar-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .scholar-head h3 {
+      font-family: var(--serif-tc);
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+    }
+
+    .scholar-years {
+      font-size: 0.88rem;
+      color: var(--crimson-bright);
+      letter-spacing: 0.14em;
+    }
+
+    .scholar-quote-strip {
+      padding: 1rem 1.25rem;
+      background: rgba(255, 255, 255, 0.025);
+      border-left: 2.5px solid var(--crimson-bright);
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+      color: var(--paper);
+      line-height: 1.95;
+    }
+
+    .scholar-field {
+      margin-bottom: 1.15rem;
+    }
+
+    .scholar-field-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.24em;
+      color: var(--crimson-bright);
+      margin-bottom: 0.3rem;
+      display: block;
+    }
+
+    .scholar-field p {
+      font-size: 0.95rem;
+      color: var(--paper-muted);
+      line-height: 1.9;
+    }
+
+    .rep-works-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1.2rem;
+      list-style: none;
+      color: var(--paper);
+      font-size: 0.92rem;
+    }
+
+    /* Full-Page About Zigzag Vertical Timeline */
+    .about-full-zigzag {
+      position: relative;
+      max-width: 900px;
+      margin: 2.8rem auto 0;
+      padding: 1rem 0;
+    }
+
+    .about-full-zigzag svg.v-zigzag-svg {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .afz-row {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 120px 1fr;
+      align-items: center;
+      margin-bottom: 2.8rem;
+    }
+
+    .afz-card {
+      padding: 1.2rem 1.4rem;
+      position: relative;
+    }
+
+    .afz-row:nth-child(odd) .afz-card {
+      grid-column: 1;
+      text-align: right;
+      border-right: 2px solid rgba(196, 39, 39, 0.55);
+    }
+
+    .afz-row:nth-child(even) .afz-card {
+      grid-column: 3;
+      text-align: left;
+      border-left: 2px solid rgba(196, 39, 39, 0.55);
+    }
+
+    .afz-gate-quote {
+      max-width: 760px;
+      margin: 3.5rem auto 0;
+      padding: 1.6rem 1.8rem;
+      border-left: 3px solid var(--crimson-bright);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* =========================================
+       11. FOOTER
+       ========================================= */
+    .site-footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.6rem clamp(1.5rem, 5vw, 3rem) 3.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.2rem;
+      color: var(--paper-dim);
+      font-size: 0.84rem;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .footer-replay {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(235, 227, 213, 0.3);
+      color: var(--paper-muted);
+      font-family: var(--serif-sc);
+      font-size: 0.84rem;
+      letter-spacing: 0.16em;
+      padding: 0.25rem 0.2rem;
+      cursor: pointer;
+    }
+
+    .footer-replay:hover {
+      color: var(--paper);
+      border-color: var(--crimson-bright);
+    }
+
+    /* =========================================
+       12. RESPONSIVE
+       ========================================= */
+    @media (max-width: 960px) {
+      .zigzag-nodes {
+        grid-template-columns: 1fr;
+        gap: 1.8rem;
+        padding-left: 1.5rem;
+      }
+
+      .zigzag-svg-track { display: none; }
+
+      .zz-node,
+      .zz-node:nth-child(even),
+      .zz-node:nth-child(3) {
+        margin-top: 0;
+        padding-top: 0;
+        padding-left: 1.2rem;
+        border-left: 2px solid rgba(196, 39, 39, 0.45);
+      }
+
+      .zz-node:nth-child(even) {
+        margin-left: 1.2rem;
+      }
+
+      .home-works-stagger,
+      .home-critics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .woodcut-excerpt-card:nth-child(2),
+      .woodcut-excerpt-card:nth-child(3),
+      .home-critic-item:nth-child(2) {
+        margin-top: 0;
+      }
+
+      .scholar-profile {
+        grid-template-columns: 1fr;
+      }
+
+      .about-full-zigzag svg.v-zigzag-svg { display: none; }
+
+      .afz-row {
+        grid-template-columns: 1fr;
+        margin-bottom: 1.8rem;
+      }
+
+      .afz-row:nth-child(odd) .afz-card,
+      .afz-row:nth-child(even) .afz-card {
+        grid-column: 1;
+        text-align: left;
+        border-right: none;
+        border-left: 2px solid rgba(196, 39, 39, 0.55);
+      }
+
+      .afz-row:nth-child(even) .afz-card {
+        margin-left: 1.1rem;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .hero-content { grid-template-columns: 1fr; }
+      .vertical-tag {
+        writing-mode: horizontal-tb;
+        padding-right: 0;
+        padding-bottom: 0.5rem;
+      }
+      .vertical-tag::after { display: none; }
+      .nav-brand-text { display: none; }
+    }
+  </style>
+</head>
+<body class="intro-locked">
+  <!-- SVG Filters for authentic woodcut carved roughness -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="woodcut-rough" x="-5%" y="-15%" width="110%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="woodcut-text-rough" x="-3%" y="-5%" width="106%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.35" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="woodcut-heavy" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="4" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.8" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- =========================================
+       开屏动画：木刻繁体「魯迅」→ 红色背景上滑进入黑色主界面
+       ========================================= -->
+  <div id="intro-screen" role="button" tabindex="0" aria-label="点击进入鲁迅作品集">
+    <div class="woodcut-title-wrap">
+      <svg class="frame-svg woodcut-heavy-edge" viewBox="0 0 440 250" preserveAspectRatio="none" aria-hidden="true">
+        <!-- Bold overhanging top lintel bar like traditional woodblock print -->
+        <path d="M4 16 L436 8 L433 24 L8 29 Z" fill="#ebe3d5" fill-opacity="0.92" />
+        <!-- Thick uneven left post -->
+        <path d="M22 20 L36 20 L40 236 L25 234 Z" fill="#ebe3d5" fill-opacity="0.9" />
+        <!-- Thick uneven right post -->
+        <path d="M402 14 L417 15 L412 238 L398 236 Z" fill="#ebe3d5" fill-opacity="0.9" />
+        <!-- Thick uneven bottom bar -->
+        <path d="M22 224 L414 228 L412 241 L24 238 Z" fill="#ebe3d5" fill-opacity="0.9" />
+        <!-- Chisel gouge notches cut into the thick border -->
+        <path d="M112 10 L118 28 M298 8 L292 26 M20 112 L42 118 M396 146 L420 140 M186 222 L192 244" stroke="#070708" stroke-width="3.5" />
+        <!-- Inner crimson carved line -->
+        <path d="M44 36 L390 33 L387 216 L46 218 Z" fill="none" stroke="#c42727" stroke-width="2.4" stroke-opacity="0.82" stroke-dasharray="28 6 52 5" />
+      </svg>
+      <div class="woodcut-chars">魯迅</div>
+      <div class="woodcut-sub">一八八一 — 一九三六 · 黑暗的閘門</div>
+    </div>
+    <div class="intro-red-curtain" aria-hidden="true"></div>
+    <div class="intro-black-gate" aria-hidden="true"></div>
+    <button type="button" class="intro-skip" id="skip-intro-btn">推開閘門 · 進入</button>
+  </div>
+
+  <!-- =========================================
+       右上角快捷导航
+       ========================================= -->
+  <header class="top-nav">
+    <div class="nav-left">
+      <button type="button" class="nav-brand" id="nav-home-btn" aria-label="返回主页">
+        <span class="seal-badge" aria-hidden="true">魯</span>
+        <span class="nav-brand-text">魯迅</span>
+      </button>
+      <button type="button" class="nav-back-pill" id="nav-back-home">← 返回主页</button>
+    </div>
+    <nav aria-label="板块导航">
+      <ul class="nav-links">
+        <li><button type="button" data-nav="about">作者简介</button></li>
+        <li><button type="button" data-nav="works">知名作品</button></li>
+        <li><button type="button" data-nav="critics">名家点评</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- =========================================
+       VIEW 1：主界面（HOME）
+       ========================================= -->
+  <main id="view-home" class="page-view is-active">
+    <!-- 首屏 Hero -->
+    <section class="hero" id="home-top">
+      <div class="hero-portrait-layer" aria-hidden="true">
+        <div class="hero-portrait-frame" id="portrait-frame">
+          <img
+            src="https://commons.wikimedia.org/wiki/Special:FilePath/%22Portrait_of_Lu_Xun%22_by_Li_Qun_1936.jpg?width=1200"
+            alt="力群 1936 年木刻版画《鲁迅像》"
+            referrerpolicy="no-referrer"
+            onerror="document.getElementById('portrait-frame').classList.add('use-fallback')"
+          />
+          <svg class="hero-portrait-fallback" viewBox="0 0 420 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="560" fill="#0d0d0f"/>
+            <g stroke="#ebe3d5" stroke-width="2" opacity="0.24">
+              <path d="M18 36 L402 42 M18 64 L390 58 M24 510 L402 518 M12 534 L396 528"/>
+            </g>
+            <path d="M135 205 C135 125, 165 92, 212 92 C265 92, 294 128, 290 202 C288 242, 272 288, 255 316 L262 356 C312 374, 348 424, 360 520 L65 520 C76 426, 114 374, 166 356 L172 316 C152 288, 136 244, 135 205 Z" fill="#ebe3d5" opacity="0.18"/>
+            <path d="M152 140 C166 104, 256 102, 274 142 C258 122, 174 122, 152 140 Z" fill="#ebe3d5" opacity="0.55"/>
+            <path d="M174 208 H206 M226 208 H258" stroke="#ebe3d5" stroke-width="4.5" opacity="0.72"/>
+            <path d="M180 264 C196 254, 232 254, 248 264 C236 274, 192 274, 180 264 Z" fill="#ebe3d5" opacity="0.8"/>
+            <path d="M168 358 L212 405 L258 358" stroke="#c42727" stroke-width="3" opacity="0.75"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <!-- Minimalist woodblock gouge scratches -->
+      <svg class="hero-scratches woodcut-edge" viewBox="0 0 420 140" fill="none" aria-hidden="true">
+        <path d="M4 118 L146 96 L218 112 L388 76" stroke="#ebe3d5" stroke-opacity="0.22" stroke-width="1.4" />
+        <path d="M22 126 L124 110 M240 102 L348 84 M90 92 L108 78 M290 88 L306 72" stroke="#c42727" stroke-opacity="0.55" stroke-width="1.6" />
+      </svg>
+
+      <div class="hero-content">
+        <div class="vertical-tag">肩住了黑暗的閘門……</div>
+        <div class="hero-main">
+          <div class="hero-kicker">LU XUN · 1881 — 1936 · 周樹人</div>
+          <h1 class="hero-title">魯迅<span class="red-dot">。</span></h1>
+          <blockquote class="hero-epigraph">
+            「于浩歌狂热之际中寒；于天上看见深渊。于一切眼中看见无所有；于无所希望中得救。」
+            <cite>—— 鲁迅《野草 · 墓碣文》</cite>
+          </blockquote>
+          <a href="#home-about" class="hero-scroll-cue">
+            <span>向下阅读</span>
+            <svg width="46" height="14" viewBox="0 0 46 14" fill="none">
+              <path d="M0 7 L38 7 M32 2 L41 7 L32 12" stroke="#c42727" stroke-width="1.6" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="portrait-credit">背景版画：力群《鲁迅像》（1936，公有领域）</div>
+    </section>
+
+    <!-- 放大、更粗砺的“小山”裂痕分割线 1 -->
+    <div class="mountain-divider" aria-hidden="true">
+      <svg class="woodcut-edge" viewBox="0 0 1200 84" preserveAspectRatio="none">
+        <!-- Main rough mountain crack -->
+        <path d="M0 64 L95 58 L158 34 L214 56 L282 42 L346 62 L438 14 L502 52 L564 26 L632 60 L726 10 L794 48 L866 30 L942 62 L1036 24 L1112 56 L1200 50" stroke="#ebe3d5" stroke-opacity="0.48" stroke-width="2.6" fill="none" stroke-linejoin="miter" />
+        <!-- Secondary rough ridge echo -->
+        <path d="M0 70 L110 66 L162 46 L230 68 L352 68 L442 26 L512 64 L570 40 L640 70 L730 24 L806 62 L878 44 L954 70 L1042 38 L1124 68 L1200 64" stroke="#ebe3d5" stroke-opacity="0.18" stroke-width="1.4" fill="none" />
+        <!-- Crimson fault fracture -->
+        <path d="M412 28 L438 14 L502 52 M702 26 L726 10 L768 38" stroke="#c42727" stroke-opacity="0.82" stroke-width="2.8" fill="none" />
+        <!-- Knife gouge hatch marks -->
+        <path d="M148 22 L156 12 M430 4 L444 10 M734 4 L744 16 M1028 14 L1042 18" stroke="#ebe3d5" stroke-opacity="0.35" stroke-width="1.5" />
+      </svg>
+    </div>
+
+    <!-- 板块一：作者简介（含折线时间轴） -->
+    <section id="home-about" class="section">
+      <div class="section-head">
+        <div>
+          <span class="section-num">01 · ABOUT</span>
+          <h2 class="section-title">作者简介</h2>
+        </div>
+        <button type="button" class="more-link-btn" data-open-view="about">了解更多 →</button>
+      </div>
+
+      <p class="about-intro-block">
+        鲁迅（1881—1936），原名周树人，字豫才，浙江绍兴人。中国现代文学的奠基人，小说家、散文家、杂文家、思想家，也是中国现代书籍装帧设计与新兴木刻版画运动的重要推动者。
+      </p>
+
+      <!-- 折线时间轴 -->
+      <div class="zigzag-timeline">
+        <svg class="zigzag-svg-track woodcut-edge" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true">
+          <polyline
+            points="22,28 222,112 422,52 622,112 822,28 985,78"
+            fill="none"
+            stroke="#ebe3d5"
+            stroke-opacity="0.34"
+            stroke-width="2"
+          />
+          <polyline
+            points="222,112 422,52 622,112"
+            fill="none"
+            stroke="#c42727"
+            stroke-opacity="0.65"
+            stroke-width="2.2"
+          />
+        </svg>
+
+        <div class="zigzag-nodes">
+          <div class="zz-node">
+            <div class="zz-dot"></div>
+            <div class="zz-year">1881—1898</div>
+            <div class="zz-stage">绍兴早年</div>
+            <p class="zz-desc">生于破落士绅家庭，经历家道中落与父亲病故，沉淀为《朝花夕拾》与《呐喊》中的故乡经验。</p>
+          </div>
+          <div class="zz-node">
+            <div class="zz-dot"></div>
+            <div class="zz-year">1898—1909</div>
+            <div class="zz-stage">南京与日本求学</div>
+            <p class="zz-desc">1902 年赴日留学，仙台医专期间经历“幻灯片事件”，决意“弃医从文”。</p>
+          </div>
+          <div class="zz-node">
+            <div class="zz-dot"></div>
+            <div class="zz-year">1912—1926</div>
+            <div class="zz-stage">北京时期</div>
+            <p class="zz-desc">任职教育部，1918 年发表《狂人日记》，出版《呐喊》《彷徨》，并在北大等校任教。</p>
+          </div>
+          <div class="zz-node">
+            <div class="zz-dot"></div>
+            <div class="zz-year">1926—1927</div>
+            <div class="zz-stage">厦门与广州</div>
+            <p class="zz-desc">先后任教于厦门大学、中山大学，期间整理出版《朝花夕拾》《野草》等作品。</p>
+          </div>
+          <div class="zz-node">
+            <div class="zz-dot"></div>
+            <div class="zz-year">1927—1936</div>
+            <div class="zz-stage">上海定居与晚年</div>
+            <p class="zz-desc">以职业作家身份定居上海，撰写大量杂文、发起新兴木刻运动。1936 年病逝于上海。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 放大、更粗砺的“小山”裂痕分割线 2 -->
+    <div class="mountain-divider" aria-hidden="true">
+      <svg class="woodcut-edge" viewBox="0 0 1200 84" preserveAspectRatio="none">
+        <path d="M0 54 L132 62 L218 18 L294 56 L388 32 L462 64 L558 12 L646 58 L742 36 L818 62 L916 16 L1004 56 L1098 38 L1200 60" stroke="#ebe3d5" stroke-opacity="0.46" stroke-width="2.6" fill="none" />
+        <path d="M0 64 L138 72 L224 32 L302 68 L468 74 L564 26 L652 68 L826 72 L922 28 L1012 68 L1200 70" stroke="#ebe3d5" stroke-opacity="0.16" stroke-width="1.4" fill="none" />
+        <path d="M196 30 L218 18 L266 44 M534 28 L558 12 L608 42" stroke="#c42727" stroke-opacity="0.8" stroke-width="2.6" fill="none" />
+      </svg>
+    </div>
+
+    <!-- 板块二：知名作品（三栏错落展示片段，无多余概括与附注） -->
+    <section id="home-works" class="section">
+      <div class="section-head">
+        <div>
+          <span class="section-num">02 · WORKS</span>
+          <h2 class="section-title">知名作品</h2>
+        </div>
+        <button type="button" class="more-link-btn" data-open-view="works">了解更多 →</button>
+      </div>
+
+      <div class="home-works-stagger">
+        <article class="woodcut-excerpt-card" data-read-work="kongyiji" role="button" tabindex="0">
+          <svg class="card-rough-border woodcut-heavy-edge" viewBox="0 0 360 360" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 10 L360 4 L357 17 L3 20 Z" fill="#ebe3d5" fill-opacity="0.78" />
+            <path d="M10 12 L21 12 L24 352 L13 350 Z" fill="#ebe3d5" fill-opacity="0.72" />
+            <path d="M338 8 L350 9 L346 353 L335 351 Z" fill="#ebe3d5" fill-opacity="0.72" />
+            <path d="M12 341 L348 344 L346 355 L13 352 Z" fill="#ebe3d5" fill-opacity="0.74" />
+            <path d="M96 4 L102 20 M258 340 L264 356 M8 176 L26 182 M334 128 L352 122" stroke="#111113" stroke-width="4" />
+            <path d="M0 30 L30 0 M328 360 L360 328" stroke="#c42727" stroke-opacity="0.9" stroke-width="3.2" />
+          </svg>
+          <div class="w-genre">小说 · 呐喊</div>
+          <h3 class="w-title">《孔乙己》</h3>
+          <div class="w-meta">1919</div>
+          <div class="w-quote">
+            <p>「孔乙己是这样的使人快活，可是没有他，别人也便这么过。」</p>
+            <p>「我到现在终于没有见——大约孔乙己的确死了。」</p>
+          </div>
+        </article>
+
+        <article class="woodcut-excerpt-card" data-read-work="nala" role="button" tabindex="0">
+          <svg class="card-rough-border woodcut-heavy-edge" viewBox="0 0 360 360" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 6 L360 11 L358 22 L2 18 Z" fill="#ebe3d5" fill-opacity="0.78" />
+            <path d="M12 10 L23 11 L20 351 L9 349 Z" fill="#ebe3d5" fill-opacity="0.72" />
+            <path d="M337 13 L349 12 L351 352 L340 353 Z" fill="#ebe3d5" fill-opacity="0.72" />
+            <path d="M9 342 L350 340 L349 353 L10 354 Z" fill="#ebe3d5" fill-opacity="0.74" />
+            <path d="M210 5 L204 24 M118 338 L124 356 M8 220 L24 214 M336 164 L354 170" stroke="#111113" stroke-width="4" />
+            <path d="M330 0 L360 30 M0 332 L28 360" stroke="#c42727" stroke-opacity="0.9" stroke-width="3.2" />
+          </svg>
+          <div class="w-genre">杂文 · 坟</div>
+          <h3 class="w-title">《娜拉走后怎样》</h3>
+          <div class="w-meta">1923</div>
+          <div class="w-quote">
+            <p>「但从事理上推想起来，娜拉或者也实在只有两条路：不是堕落，就是回来。」</p>
+            <p>「人生最苦痛的是梦醒了无路可以走。」</p>
+          </div>
+        </article>
+
+        <article class="woodcut-excerpt-card" data-read-work="mujiewen" role="button" tabindex="0">
+          <svg class="card-rough-border woodcut-heavy-edge" viewBox="0 0 360 360" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 11 L360 5 L356 18 L4 22 Z" fill="#ebe3d5" fill-opacity="0.78" />
+            <path d="M11 14 L22 13 L25 352 L14 353 Z" fill="#ebe3d5" fill-opacity="0.72" />
+            <path d="M339 9 L350 10 L347 354 L336 352 Z" fill="#ebe3d5" fill-opacity="0.72" />
+            <path d="M14 343 L347 341 L346 354 L15 355 Z" fill="#ebe3d5" fill-opacity="0.74" />
+            <path d="M152 6 L158 24 M232 338 L226 356 M10 132 L28 138 M334 242 L352 236" stroke="#111113" stroke-width="4" />
+            <path d="M0 24 L26 0 M334 360 L360 334" stroke="#c42727" stroke-opacity="0.9" stroke-width="3.2" />
+          </svg>
+          <div class="w-genre">散文诗 · 野草</div>
+          <h3 class="w-title">《墓碣文》</h3>
+          <div class="w-meta">1925</div>
+          <div class="w-quote">
+            <p>「……抉心自食，欲知本味。创痛酷烈，本味何能知？……」</p>
+            <p>「待我成尘时，你将见我的微笑！」</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 放大、更粗砺的“小山”裂痕分割线 3 -->
+    <div class="mountain-divider" aria-hidden="true">
+      <svg class="woodcut-edge" viewBox="0 0 1200 84" preserveAspectRatio="none">
+        <path d="M0 60 L118 44 L196 62 L292 14 L378 58 L472 30 L562 64 L668 18 L754 54 L848 28 L938 62 L1046 16 L1128 56 L1200 48" stroke="#ebe3d5" stroke-opacity="0.46" stroke-width="2.6" fill="none" />
+        <path d="M270 28 L292 14 L344 44 M644 32 L668 18 L718 44 M1024 28 L1046 16 L1088 40" stroke="#c42727" stroke-opacity="0.8" stroke-width="2.5" fill="none" />
+      </svg>
+    </div>
+
+    <!-- 板块三：名家点评 -->
+    <section id="home-critics" class="section">
+      <div class="section-head">
+        <div>
+          <span class="section-num">03 · CRITICS</span>
+          <h2 class="section-title">名家点评</h2>
+        </div>
+        <button type="button" class="more-link-btn" data-open-view="critics">了解更多 →</button>
+      </div>
+
+      <div class="home-critics-grid">
+        <article class="home-critic-item">
+          <p class="hc-quote">「鲁迅是作为抵抗者而生，作为抵抗者而死的。」</p>
+          <div class="hc-name">竹内好</div>
+          <div class="hc-book">《鲁迅》</div>
+        </article>
+
+        <article class="home-critic-item">
+          <p class="hc-quote">「若是只把鲁迅看作一个吹响黎明号角的天使，那就严重低估了这位中国近代史上尤其深刻而又病态的重要人物。他确实吹响过号角，但他吹出的乐声阴沉而讥讽，希望中透着绝望，是天堂的仙乐交织着地狱的悲鸣。」</p>
+          <div class="hc-name">夏济安</div>
+          <div class="hc-book">《黑暗的闸门 · 鲁迅作品的黑暗面》</div>
+        </article>
+
+        <article class="home-critic-item">
+          <p class="hc-quote">「诗人的痛苦的情绪，可视为在希望和失望之间的不断的挣扎。当他到达最黑暗的底层时，他在每一极找到的都是虚空。」</p>
+          <div class="hc-name">李欧梵</div>
+          <div class="hc-book">《铁屋中的呐喊》</div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>魯迅 · 1881—1936</div>
+      <button type="button" class="footer-replay" id="replay-intro-btn">重播开屏动画</button>
+    </footer>
+  </main>
+
+  <!-- =========================================
+       VIEW 2：作者简介完整界面
+       ========================================= -->
+  <section id="view-about" class="page-view" aria-label="作者简介完整界面">
+    <div class="subpage-wrap">
+      <div class="subpage-header">
+        <span class="section-num">01 · ABOUT THE AUTHOR</span>
+        <h2 class="section-title">作者简介与生平折线</h2>
+      </div>
+
+      <p class="about-intro-block">
+        鲁迅（1881—1936），原名周树人，字豫才，浙江绍兴人。中国现代文学的奠基人，小说家、散文家、杂文家、思想家，也是中国现代书籍装帧设计与新兴木刻版画运动的重要推动者。
+      </p>
+
+      <div class="about-full-zigzag">
+        <svg class="v-zigzag-svg woodcut-edge" viewBox="0 0 140 900" preserveAspectRatio="none" aria-hidden="true">
+          <polyline
+            points="35,40 105,220 35,410 105,610 35,810"
+            fill="none"
+            stroke="#ebe3d5"
+            stroke-opacity="0.34"
+            stroke-width="2.4"
+          />
+          <polyline
+            points="105,220 35,410 105,610"
+            fill="none"
+            stroke="#c42727"
+            stroke-opacity="0.72"
+            stroke-width="2.6"
+          />
+          <rect x="29" y="34" width="12" height="12" transform="rotate(45 35 40)" fill="#c42727" />
+          <rect x="99" y="214" width="12" height="12" transform="rotate(45 105 220)" fill="#c42727" />
+          <rect x="29" y="404" width="12" height="12" transform="rotate(45 35 410)" fill="#c42727" />
+          <rect x="99" y="604" width="12" height="12" transform="rotate(45 105 610)" fill="#c42727" />
+          <rect x="29" y="804" width="12" height="12" transform="rotate(45 35 810)" fill="#c42727" />
+        </svg>
+
+        <div class="afz-row">
+          <div class="afz-card">
+            <div class="zz-year">1881—1898</div>
+            <div class="zz-stage">绍兴早年</div>
+            <p class="zz-desc">生于破落士绅家庭，经历家道中落与父亲病故，这段记忆后来沉淀为《朝花夕拾》与《呐喊》中的故乡经验。</p>
+          </div>
+        </div>
+
+        <div class="afz-row">
+          <div class="afz-card">
+            <div class="zz-year">1898—1909</div>
+            <div class="zz-stage">南京与日本求学</div>
+            <p class="zz-desc">赴南京求学，1902 年赴日本留学；在仙台医专学医期间经历“幻灯片事件”，决意“弃医从文”，希望以文艺改变国民精神。</p>
+          </div>
+        </div>
+
+        <div class="afz-row">
+          <div class="afz-card">
+            <div class="zz-year">1912—1926</div>
+            <div class="zz-stage">北京时期</div>
+            <p class="zz-desc">任职于中华民国教育部，潜心整理古籍与金石拓片；1918 年在《新青年》发表中国现代第一篇白话小说《狂人日记》，随后出版《呐喊》《彷徨》，并在北大等校任教。</p>
+          </div>
+        </div>
+
+        <div class="afz-row">
+          <div class="afz-card">
+            <div class="zz-year">1926—1927</div>
+            <div class="zz-stage">厦门与广州</div>
+            <p class="zz-desc">先后任教于厦门大学、中山大学，期间整理出版《朝花夕拾》《野草》等作品。</p>
+          </div>
+        </div>
+
+        <div class="afz-row">
+          <div class="afz-card">
+            <div class="zz-year">1927—1936</div>
+            <div class="zz-stage">上海定居与晚年</div>
+            <p class="zz-desc">以职业作家身份定居上海，撰写大量针砭时弊的杂文，同时大力引介外国版画、发起中国新兴木刻运动，并亲自参与大量书刊装帧设计。1936 年 10 月 19 日病逝于上海。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="afz-gate-quote">
+        <p style="font-size:1.02rem;color:var(--paper);line-height:2;">
+          「自己背着因袭的重担，肩住了黑暗的闸门，放他们到宽阔光明的地方去；此后幸福的度日，合理的做人。」
+        </p>
+        <p style="font-size:0.84rem;color:var(--paper-dim);margin-top:0.5rem;">—— 鲁迅《我们现在怎样做父亲》（1919）</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       VIEW 3：知名作品完整界面（小说 -> 杂文 -> 散文诗，木刻方格）
+       ========================================= -->
+  <section id="view-works" class="page-view" aria-label="知名作品完整界面">
+    <div class="subpage-wrap">
+      <div class="subpage-header">
+        <span class="section-num">02 · COMPLETE SELECTION</span>
+        <h2 class="section-title">知名作品</h2>
+      </div>
+
+      <!-- 一、小说 -->
+      <div class="genre-block">
+        <div class="genre-heading">
+          <span>I</span>
+          <h3>小说</h3>
+          <div class="genre-line"></div>
+        </div>
+        <div class="works-square-grid" id="grid-fiction"></div>
+      </div>
+
+      <!-- 二、杂文 -->
+      <div class="genre-block">
+        <div class="genre-heading">
+          <span>II</span>
+          <h3>杂文</h3>
+          <div class="genre-line"></div>
+        </div>
+        <div class="works-square-grid" id="grid-essay"></div>
+      </div>
+
+      <!-- 三、散文诗 -->
+      <div class="genre-block">
+        <div class="genre-heading">
+          <span>III</span>
+          <h3>散文诗</h3>
+          <div class="genre-line"></div>
+        </div>
+        <div class="works-square-grid" id="grid-prosepoem"></div>
+      </div>
+
+      <div class="wiki-footer-bar">
+        <span style="color:var(--paper-dim);font-size:0.86rem;letter-spacing:0.12em;">查阅更多鲁迅公有领域全集与文献：</span>
+        <div class="wiki-links">
+          <a href="https://zh.wikisource.org/wiki/Author:%E9%B2%81%E8%BF%85" target="_blank" rel="noopener noreferrer">维基文库 · 鲁迅作品集 ↗</a>
+          <a href="https://zh.wikipedia.org/wiki/%E9%B2%81%E8%BF%85" target="_blank" rel="noopener noreferrer">维基百科 · 鲁迅条目 ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       VIEW 4：作品全文阅读界面
+       ========================================= -->
+  <section id="view-reader" class="page-view" aria-label="作品全文阅读">
+    <div class="subpage-wrap">
+      <div class="reader-container">
+        <button type="button" class="reader-back" id="reader-back-btn">← 返回知名作品</button>
+        <h2 class="reader-title" id="reader-title"></h2>
+        <div class="reader-meta" id="reader-meta"></div>
+        <div class="reader-body" id="reader-body"></div>
+        <a class="reader-source-link" id="reader-wiki-link" href="#" target="_blank" rel="noopener noreferrer">在维基文库查看原文出处 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       VIEW 5：名家点评完整界面（头像 + 客观百科简介 + 主要观点 + 代表作）
+       ========================================= -->
+  <section id="view-critics" class="page-view" aria-label="名家点评完整界面">
+    <div class="subpage-wrap">
+      <div class="subpage-header">
+        <span class="section-num">03 · SCHOLARS &amp; CRITICS</span>
+        <h2 class="section-title">名家点评</h2>
+      </div>
+
+      <div class="scholar-list">
+        <!-- 竹内好 -->
+        <article class="scholar-profile">
+          <div class="scholar-avatar-wrap" id="avatar-takeuchi">
+            <svg class="avatar-frame woodcut-edge" viewBox="0 0 200 245" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M3 4 L196 2 L198 241 L4 243 Z" fill="none" stroke="#ebe3d5" stroke-opacity="0.7" stroke-width="2.2" />
+              <path d="M10 11 L189 10 L191 234 L11 235 Z" fill="none" stroke="#c42727" stroke-opacity="0.55" stroke-width="1.2" />
+            </svg>
+            <img
+              src="https://commons.wikimedia.org/wiki/Special:FilePath/Takeuchi_Yoshimi.JPG?width=500"
+              alt="竹内好肖像"
+              referrerpolicy="no-referrer"
+              onerror="document.getElementById('avatar-takeuchi').classList.add('use-fallback')"
+            />
+            <div class="scholar-avatar-fallback" aria-hidden="true">
+              <svg width="120" height="140" viewBox="0 0 120 140" fill="none">
+                <rect x="8" y="8" width="104" height="124" stroke="#ebe3d5" stroke-opacity="0.28" stroke-width="1.5"/>
+                <text x="60" y="78" text-anchor="middle" fill="#ebe3d5" font-family="Noto Serif TC, serif" font-size="34" font-weight="900">竹内</text>
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <div class="scholar-head">
+              <h3>竹内好</h3>
+              <span class="scholar-years">1910 — 1977 · 日本</span>
+            </div>
+            <blockquote class="scholar-quote-strip">
+              「鲁迅是作为抵抗者而生，作为抵抗者而死的。」
+            </blockquote>
+            <div class="scholar-field">
+              <span class="scholar-field-label">学者简介</span>
+              <p>日本文艺评论家、中国现代文学研究者与思想家，生于长野县，毕业于东京帝国大学文学部支那文学科，曾与武田泰淳等发起“中国文学研究会”。1937 至 1939 年留学北京，1943 年底在即将入伍前完成《鲁迅》。战后任教于庆应义塾大学、东京都立大学等校，晚年专注鲁迅作品的翻译与整理。</p>
+            </div>
+            <div class="scholar-field">
+              <span class="scholar-field-label">主要观点</span>
+              <p>以“抵抗”与“回心”为核心概念解读鲁迅，认为鲁迅并非顺应时代潮流的乐观启蒙者，而是在直面绝望与持续的自我否定中确立主体性的抵抗者；同时将鲁迅与现代中国作为镜鉴，反思日本近代化及知识分子的战时责任，提出“作为方法的亚洲”等重要命题。</p>
+            </div>
+            <div class="scholar-field">
+              <span class="scholar-field-label">代表作</span>
+              <ul class="rep-works-inline">
+                <li>《鲁迅》（1944）</li>
+                <li>《现代中国论》（1951）</li>
+                <li>《日本意识形态》（1952）</li>
+                <li>《鲁迅入门》（1953）</li>
+                <li>《作为方法的亚洲》</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- 夏济安 -->
+        <article class="scholar-profile">
+          <div class="scholar-avatar-wrap" id="avatar-hsia">
+            <svg class="avatar-frame woodcut-edge" viewBox="0 0 200 245" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M4 3 L197 5 L195 242 L3 240 Z" fill="none" stroke="#ebe3d5" stroke-opacity="0.7" stroke-width="2.2" />
+              <path d="M11 10 L190 12 L188 234 L10 232 Z" fill="none" stroke="#c42727" stroke-opacity="0.55" stroke-width="1.2" />
+            </svg>
+            <img
+              src="data:image/jpeg;base64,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"
+              alt="夏济安肖像"
+            />
+            <div class="scholar-avatar-fallback" aria-hidden="true">
+              <svg width="160" height="200" viewBox="0 0 160 200" fill="none">
+                <path d="M20 26 L140 22 M20 176 L140 180" stroke="#ebe3d5" stroke-opacity="0.22" stroke-width="1.5"/>
+                <circle cx="80" cy="76" r="24" stroke="#ebe3d5" stroke-opacity="0.45" stroke-width="2" />
+                <path d="M42 152 C46 118, 114 118, 118 152" stroke="#ebe3d5" stroke-opacity="0.45" stroke-width="2" />
+                <text x="80" y="168" text-anchor="middle" fill="#c42727" font-family="Noto Serif TC, serif" font-size="16" font-weight="700" letter-spacing="4">夏濟安</text>
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <div class="scholar-head">
+              <h3>夏济安</h3>
+              <span class="scholar-years">1916 — 1965 · 中国 / 美国</span>
+            </div>
+            <blockquote class="scholar-quote-strip">
+              「若是只把鲁迅看作一个吹响黎明号角的天使，那就严重低估了这位中国近代史上尤其深刻而又病态的重要人物。他确实吹响过号角，但他吹出的乐声阴沉而讥讽，希望中透着绝望，是天堂的仙乐交织着地狱的悲鸣。」
+            </blockquote>
+            <div class="scholar-field">
+              <span class="scholar-field-label">学者简介</span>
+              <p>文学评论家、教育家、翻译家，江苏吴县（今苏州）人，学者夏志清之兄。1940 年毕业于上海光华大学英文系，先后任教于西南联大、北京大学、香港新亚书院及国立台湾大学外文系。1956 年在台湾创办并主编《文学杂志》，培养了白先勇、王文兴、陈若曦、欧阳子等作家。1959 年赴美，在华盛顿大学及加州大学伯克利分校从事中国左翼文学研究，1965 年病逝于加州。</p>
+            </div>
+            <div class="scholar-field">
+              <span class="scholar-field-label">主要观点</span>
+              <p>在遗著《黑暗的闸门》专章〈鲁迅作品的黑暗面〉中，突破将鲁迅单一化为“光明斗士”的阐释，指出“黑暗闸门”的重压既来自中国传统，也来自鲁迅自身不安的内心世界；着重分析鲁迅笔下死亡、鬼魅、孤独与绝望的深层书写，并探讨 20 世纪前半叶中国左翼文学在政治与艺术之间的内在张力。</p>
+            </div>
+            <div class="scholar-field">
+              <span class="scholar-field-label">代表作</span>
+              <ul class="rep-works-inline">
+                <li>《黑暗的闸门：中国左翼运动文学研究》（英文版 1968，中译本 2016）</li>
+                <li>《夏济安日记》</li>
+                <li>《夏济安选集》</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- 李欧梵 -->
+        <article class="scholar-profile">
+          <div class="scholar-avatar-wrap" id="avatar-lee">
+            <svg class="avatar-frame woodcut-edge" viewBox="0 0 200 245" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M3 5 L197 3 L196 242 L4 240 Z" fill="none" stroke="#ebe3d5" stroke-opacity="0.7" stroke-width="2.2" />
+              <path d="M10 12 L190 10 L189 234 L11 232 Z" fill="none" stroke="#c42727" stroke-opacity="0.55" stroke-width="1.2" />
+            </svg>
+            <img
+              src="https://commons.wikimedia.org/wiki/Special:FilePath/Leo_Ou-fan_Lee_20260719_150044.jpg?width=500"
+              alt="李欧梵肖像"
+              referrerpolicy="no-referrer"
+              onerror="document.getElementById('avatar-lee').classList.add('use-fallback')"
+            />
+            <div class="scholar-avatar-fallback" aria-hidden="true">
+              <svg width="120" height="140" viewBox="0 0 120 140" fill="none">
+                <rect x="8" y="8" width="104" height="124" stroke="#ebe3d5" stroke-opacity="0.28" stroke-width="1.5"/>
+                <text x="60" y="78" text-anchor="middle" fill="#ebe3d5" font-family="Noto Serif TC, serif" font-size="34" font-weight="900">歐梵</text>
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <div class="scholar-head">
+              <h3>李欧梵</h3>
+              <span class="scholar-years">1939 — · 河南 / 台湾 / 美国 / 香港</span>
+            </div>
+            <blockquote class="scholar-quote-strip">
+              「诗人的痛苦的情绪，可视为在希望和失望之间的不断的挣扎。当他到达最黑暗的底层时，他在每一极找到的都是虚空。」
+            </blockquote>
+            <div class="scholar-field">
+              <span class="scholar-field-label">学者简介</span>
+              <p>中国现代文学与文化研究学者、作家，生于河南太康，毕业于国立台湾大学外文系（与白先勇、王文兴同窗），1970 年获哈佛大学博士学位。曾任教于普林斯顿大学、印第安纳大学、芝加哥大学、加州大学洛杉矶分校（UCLA）及哈佛大学，2002 年当选台湾“中央研究院”院士，2004 年自哈佛荣休后加盟香港中文大学，现为香港中文大学荣休讲座教授。</p>
+            </div>
+            <div class="scholar-field">
+              <span class="scholar-field-label">主要观点</span>
+              <p>承袭夏济安对鲁迅“黑暗面”的关注，结合文本细读、心理学分析与世界现代主义视野重新解读鲁迅，将其从单一政治符号还原为充满内在矛盾与心理危机的现代作家；尤其重视《野草》的先锋性、荒诞感与潜意识书写，认为鲁迅将内心的幽暗焦虑转化为具有现代性的艺术结构。</p>
+            </div>
+            <div class="scholar-field">
+              <span class="scholar-field-label">代表作</span>
+              <ul class="rep-works-inline">
+                <li>《铁屋中的呐喊：鲁迅研究》（1987）</li>
+                <li>《中国现代作家的浪漫一代》（1973）</li>
+                <li>《上海摩登》（1999）</li>
+                <li>《现代性的想像：从晚清到五四》</li>
+                <li>《苍凉与世故：张爱玲的启示》</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      /* =========================================
+         1. OPENING ANIMATION
+         ========================================= */
+      const intro = document.getElementById('intro-screen');
+      const skipBtn = document.getElementById('skip-intro-btn');
+      const replayBtn = document.getElementById('replay-intro-btn');
+      let introTimer = null;
+      let isTransitioning = false;
+
+      function triggerGateTransition() {
+        if (isTransitioning || intro.classList.contains('is-done')) return;
+        isTransitioning = true;
+        clearTimeout(introTimer);
+        intro.classList.add('is-transitioning');
+        setTimeout(() => {
+          intro.classList.add('is-done');
+          document.body.classList.remove('intro-locked');
+          isTransitioning = false;
+        }, 1450);
+      }
+
+      introTimer = setTimeout(triggerGateTransition, 2100);
+      intro.addEventListener('click', triggerGateTransition);
+      intro.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerGateTransition();
+        }
+      });
+      skipBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        triggerGateTransition();
+      });
+
+      replayBtn.addEventListener('click', () => {
+        switchView('home');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        intro.classList.remove('is-done', 'is-transitioning');
+        document.body.classList.add('intro-locked');
+        isTransitioning = false;
+        clearTimeout(introTimer);
+        introTimer = setTimeout(triggerGateTransition, 2100);
+      });
+
+      /* =========================================
+         2. WORKS CATALOG DATA (9 WORKS IN ORDER)
+         ========================================= */
+      const WORKS = [
+        // 小说
+        {
+          id: 'kuangren',
+          genre: 'fiction',
+          title: '狂人日记',
+          collection: '呐喊',
+          year: '1918',
+          wikiPage: '狂人日記',
+          fallback: [
+            '（离线模式未能连接维基文库获取全文，请联网打开本页或点击下方维基文库链接阅读《狂人日记》完整原文。）'
+          ]
+        },
+        {
+          id: 'kongyiji',
+          genre: 'fiction',
+          title: '孔乙己',
+          collection: '呐喊',
+          year: '1919',
+          wikiPage: '孔乙己',
+          fallback: [
+            '孔乙己是这样的使人快活，可是没有他，别人也便这么过。',
+            '我到现在终于没有见——大约孔乙己的确死了。',
+            '（当前为离线节选；联网打开本页即可自动加载维基文库完整全文。）'
+          ]
+        },
+        {
+          id: 'zhufu',
+          genre: 'fiction',
+          title: '祝福',
+          collection: '彷徨',
+          year: '1924',
+          wikiPage: '祝福_(魯迅)',
+          fallback: [
+            '（离线模式未能连接维基文库获取全文，请联网打开本页或点击下方维基文库链接阅读《祝福》完整原文。）'
+          ]
+        },
+        {
+          id: 'shizhong',
+          genre: 'fiction',
+          title: '示众',
+          collection: '彷徨',
+          year: '1925',
+          wikiPage: '示眾',
+          fallback: [
+            '（离线模式未能连接维基文库获取全文，请联网打开本页或点击下方维基文库链接阅读《示众》完整原文。）'
+          ]
+        },
+        // 杂文
+        {
+          id: 'nala',
+          genre: 'essay',
+          title: '娜拉走后怎样',
+          collection: '坟',
+          year: '1923',
+          wikiPage: '娜拉走後怎樣',
+          fallback: [
+            '但从事理上推想起来，娜拉或者也实在只有两条路：不是堕落，就是回来。',
+            '人生最苦痛的是梦醒了无路可以走。',
+            '（当前为离线节选；联网打开本页即可自动加载维基文库完整全文。）'
+          ]
+        },
+        {
+          id: 'zixinli',
+          genre: 'essay',
+          title: '中国人失掉自信力了吗',
+          collection: '且介亭杂文',
+          year: '1934',
+          wikiPage: '中國人失掉自信力了嗎',
+          fallback: [
+            '（离线模式未能连接维基文库获取全文，请联网打开本页或点击下方维基文库链接阅读《中国人失掉自信力了吗》完整原文。）'
+          ]
+        },
+        // 散文诗
+        {
+          id: 'qiuye',
+          genre: 'prosepoem',
+          title: '秋夜',
+          collection: '野草',
+          year: '1924',
+          wikiPage: '秋夜_(魯迅)',
+          fallback: [
+            '（离线模式未能连接维基文库获取全文，请联网打开本页或点击下方维基文库链接阅读《秋夜》完整原文。）'
+          ]
+        },
+        {
+          id: 'yingdegaobie',
+          genre: 'prosepoem',
+          title: '影的告别',
+          collection: '野草',
+          year: '1924',
+          wikiPage: '影的告別',
+          fallback: [
+            '（离线模式未能连接维基文库获取全文，请联网打开本页或点击下方维基文库链接阅读《影的告别》完整原文。）'
+          ]
+        },
+        {
+          id: 'mujiewen',
+          genre: 'prosepoem',
+          title: '墓碣文',
+          collection: '野草',
+          year: '1925',
+          wikiPage: '墓碣文',
+          localFullText: [
+            '我梦见自己正和墓碣对立，读着上面的刻辞。那墓碣似是沙石所制，剥落很多，又有苔藓丛生，仅存有限的文句——',
+            '……于浩歌狂热之际中寒；于天上看见深渊。于一切眼中看见无所有；于无所希望中得救。……',
+            '……有一游魂，化为长蛇，口有毒牙。不以啮人，自啮其身，终以陨颠。……',
+            '……离开！……',
+            '我绕到碣后，才见孤坟，上无草木，且已颓坏。即从大阙口中，窥见死尸，胸腹俱破，中无心肝。而脸上却绝不显哀乐之状，但蒙蒙如烟然。',
+            '我在疑惧中不及回身，然而已看见墓碣阴面的残存的文句——',
+            '……抉心自食，欲知本味。创痛酷烈，本味何能知？……',
+            '……痛定之后，徐徐食之。然其心已陈旧，本味又何由知？……',
+            '……答我。否则，离开！……',
+            '我就要离开。而死尸已在坟中坐起，口唇不动，然而说——',
+            '“待我成尘时，你将见我的微笑！”',
+            '我疾走，不敢反顾，生怕看见他的追随。',
+            '（一九二五年六月十七日）'
+          ]
+        }
+      ];
+
+      function buildWoodcutTile(work) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'woodcut-tile';
+        btn.innerHTML = `
+          <svg class="tile-frame woodcut-heavy-edge" viewBox="0 0 220 220" preserveAspectRatio="none" aria-hidden="true">
+            <!-- Thick overhanging top lintel + uneven carved posts (folk woodblock style) -->
+            <path d="M2 12 L218 5 L215 18 L5 22 Z" fill="#ebe3d5" fill-opacity="0.88" />
+            <path d="M12 16 L24 16 L27 212 L15 210 Z" fill="#ebe3d5" fill-opacity="0.84" />
+            <path d="M196 10 L208 11 L204 213 L193 211 Z" fill="#ebe3d5" fill-opacity="0.84" />
+            <path d="M15 201 L205 203 L203 215 L16 213 Z" fill="#ebe3d5" fill-opacity="0.86" />
+            <!-- Carved woodblock chisel gouges -->
+            <path d="M74 6 L78 21 M154 200 L150 216 M10 104 L28 110 M192 134 L210 128" stroke="#121114" stroke-width="4" />
+            <!-- Inner carved cartouche accent -->
+            <path class="frame-accent" d="M31 28 L188 26 L186 194 L33 195 Z" fill="none" stroke="#ebe3d5" stroke-opacity="0.28" stroke-width="1.6" stroke-dasharray="24 6 40 5" />
+            <path d="M2 30 L28 4 M192 216 L218 190" stroke="#c42727" stroke-opacity="0.85" stroke-width="3" />
+          </svg>
+          <span class="tile-collection">${work.collection}</span>
+          <span class="tile-title">${work.title}</span>
+          <span class="tile-year">${work.year}</span>
+        `;
+        btn.addEventListener('click', () => openWorkReader(work.id));
+        return btn;
+      }
+
+      const gridMap = {
+        fiction: document.getElementById('grid-fiction'),
+        essay: document.getElementById('grid-essay'),
+        prosepoem: document.getElementById('grid-prosepoem')
+      };
+
+      WORKS.forEach((w) => {
+        if (gridMap[w.genre]) gridMap[w.genre].appendChild(buildWoodcutTile(w));
+      });
+
+      /* =========================================
+         3. FULL-PAGE VIEW ROUTER
+         ========================================= */
+      const views = {
+        home: document.getElementById('view-home'),
+        about: document.getElementById('view-about'),
+        works: document.getElementById('view-works'),
+        reader: document.getElementById('view-reader'),
+        critics: document.getElementById('view-critics')
+      };
+
+      const backHomePill = document.getElementById('nav-back-home');
+      const navButtons = document.querySelectorAll('[data-nav]');
+      let currentView = 'home';
+
+      function switchView(viewName, scrollTargetId) {
+        Object.keys(views).forEach((key) => {
+          views[key].classList.toggle('is-active', key === viewName);
+        });
+        currentView = viewName;
+        backHomePill.classList.toggle('is-visible', viewName !== 'home');
+
+        navButtons.forEach((btn) => {
+          const target = btn.getAttribute('data-nav');
+          const active = (viewName === target) || (viewName === 'reader' && target === 'works');
+          btn.classList.toggle('is-active', active);
+        });
+
+        if (viewName === 'home' && scrollTargetId) {
+          const el = document.getElementById(scrollTargetId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth' });
+            return;
+          }
+        }
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      document.getElementById('nav-home-btn').addEventListener('click', () => switchView('home'));
+      backHomePill.addEventListener('click', () => switchView('home'));
+
+      navButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-nav');
+          if (currentView === 'home') {
+            const sectionEl = document.getElementById('home-' + target);
+            if (sectionEl) sectionEl.scrollIntoView({ behavior: 'smooth' });
+          } else {
+            switchView(target);
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-open-view]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-open-view')));
+      });
+
+      document.querySelectorAll('[data-read-work]').forEach((card) => {
+        card.addEventListener('click', () => openWorkReader(card.getAttribute('data-read-work')));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openWorkReader(card.getAttribute('data-read-work'));
+          }
+        });
+      });
+
+      document.getElementById('reader-back-btn').addEventListener('click', () => switchView('works'));
+
+      /* =========================================
+         4. FULL-TEXT READER (VERBATIM WIKISOURCE FETCH + LOCAL FALLBACK)
+         ========================================= */
+      const textCache = {};
+      const readerTitle = document.getElementById('reader-title');
+      const readerMeta = document.getElementById('reader-meta');
+      const readerBody = document.getElementById('reader-body');
+      const readerWikiLink = document.getElementById('reader-wiki-link');
+
+      function renderParagraphs(paragraphs) {
+        readerBody.innerHTML = '';
+        paragraphs.forEach((line) => {
+          const p = document.createElement('p');
+          p.textContent = line;
+          if (/^[（(]/.test(line.trim())) p.className = 'no-indent';
+          readerBody.appendChild(p);
+        });
+      }
+
+      async function openWorkReader(workId) {
+        const work = WORKS.find((w) => w.id === workId);
+        if (!work) return;
+
+        switchView('reader');
+        readerTitle.textContent = `《${work.title}》`;
+        readerMeta.textContent = `${work.collection} · ${work.year}`;
+        readerWikiLink.href = `https://zh.wikisource.org/wiki/${encodeURIComponent(work.wikiPage)}`;
+
+        if (work.localFullText) {
+          renderParagraphs(work.localFullText);
+          return;
+        }
+
+        if (textCache[work.id]) {
+          renderParagraphs(textCache[work.id]);
+          return;
+        }
+
+        readerBody.innerHTML = '<div class="reader-status">正在从维基文库加载公有领域原文……</div>';
+
+        try {
+          const apiUrl = `https://zh.wikisource.org/w/api.php?action=parse&page=${encodeURIComponent(work.wikiPage)}&redirects=1&prop=text&variant=zh-hans&format=json&origin=*`;
+          const res = await fetch(apiUrl);
+          if (!res.ok) throw new Error('Network error');
+          const data = await res.json();
+          const htmlStr = data && data.parse && data.parse.text && data.parse.text['*'];
+          if (!htmlStr) throw new Error('Empty content');
+
+          const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
+          // Strip Wikisource headers, tables, navboxes, edit links, footnotes
+          doc.querySelectorAll('table, .ws-noexport, .header, .mw-editsection, sup.reference, .noprint, style, script').forEach((n) => n.remove());
+
+          const paras = Array.from(doc.querySelectorAll('p, dd'))
+            .map((el) => el.textContent.replace(/\s+/g, ' ').trim())
+            .filter((t) => t.length > 0 && !t.startsWith('本作品在全世界都属于公有领域'));
+
+          if (paras.length < 3) throw new Error('Too few paragraphs');
+          textCache[work.id] = paras;
+          renderParagraphs(paras);
+        } catch (err) {
+          renderParagraphs(work.fallback || ['当前无法连接维基文库，请点击下方链接阅读完整原文。']);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
